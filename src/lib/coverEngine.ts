@@ -86,12 +86,10 @@ export async function renderCover(canvas: HTMLCanvasElement, settings: CoverSett
   ctx.textAlign = 'left';
   ctx.fillStyle = '#e8d5ad';
   ctx.font = '500 ' + Math.round(size * settings.artistSize / 100) + 'px Arial, sans-serif';
-  ctx.letterSpacing = Math.max(1, size * .004) + 'px';
   ctx.fillText((settings.artist || 'ARTISTA').toUpperCase().slice(0, 36), pad, size * .76);
 
   ctx.fillStyle = '#fffaf0';
   ctx.font = '700 ' + Math.round(size * settings.titleSize / 100) + 'px Georgia, serif';
-  ctx.letterSpacing = '-' + Math.round(size * .001) + 'px';
   const words = (settings.title || 'NOVO LANÇAMENTO').toUpperCase().split(/\s+/);
   const maxWidth = size - pad * 2;
   const lines: string[] = [];
