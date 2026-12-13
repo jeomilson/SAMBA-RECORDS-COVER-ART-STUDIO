@@ -1,3 +1,4 @@
+import ArtworkEditor from './components/ArtworkEditor';
 import { useRef, useState } from 'react';
 import { Aperture, ArrowUpRight, AudioLines, Check, ChevronDown, Download, ImagePlus, Layers3, Menu, Music2, Palette, Plus, Sparkles, Type, Upload, WandSparkles, X } from 'lucide-react';
 
@@ -128,6 +129,8 @@ export default function App() {
               <section className="panel direction-panel"><div className="direction-head"><div><span className="eyebrow">ART DIRECTION</span><h3>Explora uma estética</h3></div><ArrowUpRight size={17}/></div>{looks.map(l=><button key={l.name} onClick={()=>setStyle(l.name)} className={'look-row '+(style===l.name?'look-active':'')}><span className="look-number">{l.tag}</span><span className="look-copy"><b>{l.name}</b><small>{l.detail}</small></span>{style===l.name?<Check size={16}/>:<Plus size={16}/>}</button>)}</section>
             </aside>
           </div>
+
+          <ArtworkEditor artist={artist} title={title} genre={genre} imageUrl={image} />
 
           <footer className="footer"><span>© 2026 SAMBA RECORDS — CREATIVE DIVISION</span><span>MADE IN ANGOLA <b>✳</b></span></footer>
         </div>
