@@ -4,3 +4,35 @@
 @media(max-width:900px){.sidebar{width:210px}.content{padding:0 3%}.studio-grid{grid-template-columns:minmax(0,1.1fr) minmax(250px,.9fr)}.editor-panel{padding:17px}.hero{gap:20px}.hero h1{font-size:57px}}
 @media(max-width:700px){.sidebar{position:fixed;z-index:20;left:-260px;top:0;bottom:0;width:245px;transition:left .25s}.sidebar.open{left:0;box-shadow:20px 0 60px #000a}.mobile-menu{display:block;background:none;border:0;padding:5px;color:#ddd}.mobile-close{display:block;margin-left:auto;background:none;border:0;color:#aaa}.topbar{height:58px;padding:0 17px;justify-content:flex-start;gap:12px}.crumb{font-size:8px}.top-right{margin-left:auto;gap:10px}.online{font-size:7px}.avatar{height:28px;width:28px}.content{padding:0 16px}.hero{grid-template-columns:1fr;gap:19px;padding:29px 0 24px}.hero-copy{padding:0}.hero h1{font-size:58px}.hero-art{height:205px}.section-heading{padding-top:25px}.section-heading h2{font-size:23px}.studio-grid{grid-template-columns:1fr}.editor-panel{padding:17px}.preview-column{grid-row:1}.preview-panel,.direction-panel{padding:15px}.cover-canvas{max-width:420px;margin:auto}.preview-caption{font-size:7px}.direction-panel{display:none}.field-row{gap:10px}.field-row label{font-size:8px}.footer{font-size:7px;gap:10px}.footer span:last-child{text-align:right}}
 @media(max-width:390px){.field-row{grid-template-columns:1fr}.hero h1{font-size:50px}.preview-caption{letter-spacing:0}.crumb{letter-spacing:.5px}.topbar{padding:0 10px}}
+
+/* Hybrid artwork editor */
+.artwork-editor{margin-top:18px;padding:22px}
+.artwork-editor-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:20px}
+.artwork-editor-heading h3{font-size:17px;margin:7px 0 5px;font-family:'Playfair Display',serif}
+.artwork-editor-heading p{font-size:10px;color:#8d897f;margin:0;line-height:1.6}
+.engine-pill{font:8px 'DM Mono',monospace;color:#b9c79b;border:1px solid #3b4930;padding:8px;white-space:nowrap}
+.engine-pill i{display:inline-block;width:6px;height:6px;background:#a8bd83;border-radius:50%;margin-right:7px}
+.artwork-editor-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(240px,.9fr);gap:20px;align-items:start}
+.artwork-stage{background:#080807;border:1px solid #343027;padding:10px;display:grid;place-items:center}
+.artwork-stage canvas{display:block;width:100%;height:auto;max-width:620px;aspect-ratio:1}
+.artwork-controls{display:grid;gap:16px}
+.control-heading{display:flex;align-items:center;gap:8px;color:var(--gold);font:9px 'DM Mono',monospace;letter-spacing:1px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.artwork-controls>label{display:block;font-size:9px}
+.artwork-controls>label>b{float:right;color:#d8c79f;font:9px 'DM Mono',monospace}
+.artwork-controls input[type=range]{display:block;padding:0;margin:12px 0 0;accent-color:#c6a66d;height:18px}
+.filter-options{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:9px}
+.filter-options button{background:#0b0b0a;border:1px solid #39362f;padding:9px 6px;color:#a7a398;font-size:10px}
+.filter-options button.filter-active{border-color:#9a7c49;background:#282216;color:var(--gold)}
+.artwork-controls .label-check{display:flex;align-items:center;gap:8px;font:10px 'DM Sans',sans-serif;letter-spacing:0;color:#c9c4b8}
+.artwork-controls .label-check input{width:15px;height:15px;margin:0;accent-color:#c6a66d}
+.export-art-btn{display:flex;align-items:center;justify-content:center;gap:9px;border:0;background:var(--gold);color:#17130c;padding:14px 10px;font:9px 'DM Mono',monospace;letter-spacing:.6px}
+.export-art-btn:disabled{opacity:.6;cursor:wait}
+.export-message{margin:0;color:#b8c99c;font-size:10px;line-height:1.5}
+.hybrid-status{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);margin-top:20px;padding-top:17px}
+.hybrid-icon{width:32px;height:32px;display:grid;place-items:center;background:#211d15;color:var(--gold);flex-shrink:0}
+.hybrid-status>div:nth-child(2){flex:1}
+.hybrid-status b,.hybrid-status span{display:block}
+.hybrid-status b{font-size:10px;color:#ddd7ca}
+.hybrid-status span{font-size:9px;color:#817d72;margin-top:4px;line-height:1.5}
+.hybrid-status .hybrid-state{font:8px 'DM Mono',monospace;color:#b7c798;text-align:right;white-space:nowrap}
+@media(max-width:700px){.artwork-editor{padding:15px}.artwork-editor-heading{display:block}.engine-pill{display:inline-block;margin-top:12px}.artwork-editor-grid{grid-template-columns:1fr}.artwork-stage{max-width:100%}.hybrid-status{align-items:flex-start}.hybrid-status .hybrid-state{font-size:7px;max-width:95px;white-space:normal}}
