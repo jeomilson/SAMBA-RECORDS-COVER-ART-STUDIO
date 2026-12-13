@@ -2,7 +2,7 @@
 
 Estúdio digital de direcção artística e criação de capas para singles, EPs e álbuns.
 
-## Versão 1.2 — Editor de camadas
+## Versão 1.3 — Composição gráfica e projectos locais
 
 ### Funcionalidades implementadas
 - Interface responsiva para Android e desktop.
@@ -11,7 +11,7 @@ Estúdio digital de direcção artística e criação de capas para singles, EPs
 - Pré-visualização da arte com Canvas.
 - Camadas de texto independentes com posição, tamanho, cor e família tipográfica.
 - Controlos de visibilidade, remoção e selecção de camadas.
-- Histórico de desfazer/refazer para alterações nas camadas de texto.
+- Histórico de desfazer/refazer para alterações nas camadas de texto.\n- Importação de logótipos e imagens PNG/JPG/WebP como elementos independentes.\n- Posicionamento por arrasto no próprio canvas para texto e logótipos.\n- Ajuste de tamanho, visibilidade e remoção dos logótipos.\n- Efeitos locais de halo de luz e partículas/poeira.\n- Guardar e reabrir o projecto no armazenamento local do mesmo navegador/dispositivo.
 - Color grading local: Cinematic, Noir, Warm e Vibrant.
 - Ajustes de brilho, sombra, tamanho e posição do título.
 - Assinatura SAMBA RECORDS opcional.
@@ -49,7 +49,7 @@ npm run preview
 ## Estrutura principal
 
 - `src/components/ArtworkEditor.tsx` — interface do editor e exportação.
-- `src/lib/coverEngine.ts` — motor local de composição Canvas.
+- `src/lib/coverEngine.ts` — motor local de composição Canvas, camadas gráficas e efeitos.
 - `src/services/aiProvider.ts` — adaptador para integração futura com IA.
 - `src/App.tsx` — aplicação principal.
 
