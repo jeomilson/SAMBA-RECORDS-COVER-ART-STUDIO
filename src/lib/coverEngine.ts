@@ -9,7 +9,7 @@ export type CoverLayer = {
   visible: boolean;
 };
 
-export type CoverSettings = {
+export type GraphicLayer = { id: string; name: string; dataUrl: string; x: number; y: number; width: number; visible: boolean };\n\nexport type CoverSettings = {
   artist: string;
   title: string;
   genre: string;
@@ -21,7 +21,7 @@ export type CoverSettings = {
   artistSize: number;
   titleY: number;
   showLabel: boolean;
-  layers?: CoverLayer[];
+  layers?: CoverLayer[];\n  graphics?: GraphicLayer[];\n  glow?: number;\n  particles?: number;
 };
 
 const loadImage = (url: string) => new Promise<HTMLImageElement>((resolve, reject) => {
@@ -129,6 +129,34 @@ export async function renderCover(canvas: HTMLCanvasElement, settings: CoverSett
     ctx.shadowBlur = size * .008;
     ctx.fillText(layer.text.slice(0, 48), size * layer.x / 100, size * layer.y / 100, size * .84);
     ctx.restore();
+  }
+
+  for (const graphic of settings.graphics || []) {
+    if (!graphic.visible) continue;
+    try {
+      const image = await loadImage(graphic.dataUrl);
+      const width = size * graphic.width / 100;
+      const height = width * image.height / image.width;
+      ctx.drawImage(image, size * graphic.x / 100 - width / 2, size * graphic.y / 100 - height / 2, width, height);
+    } catch { /* Ignore invalid graphic data and continue rendering. */ }
+  }
+
+  if ((settings.glow || 0) > 0) {
+    const radius = size * (.12 + (settings.glow || 0) * .48);
+    const light = ctx.createRadialGradient(size * .5, size * .5, 0, size * .5, size * .5, radius);
+    light.addColorStop(0, 'rgba(255,226,171,' + (settings.glow || 0) * .55 + ')');
+    light.addColorStop(1, 'rgba(255,226,171,0)');
+    ctx.fillStyle = light;
+    ctx.fillRect(0, 0, size, size);
+  }
+  for (let i = 0; i < Math.min(180, settings.particles || 0); i++) {
+    const x = ((i * 137.508) % 100) / 100 * size;
+    const y = ((i * 83.17 + 19) % 100) / 100 * size;
+    const radius = Math.max(1, size * (.0005 + (i % 4) * .00035));
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,232,190,' + (.15 + (i % 5) * .09) + ')';
+    ctx.fill();
   }
 
   if (settings.showLabel) {
