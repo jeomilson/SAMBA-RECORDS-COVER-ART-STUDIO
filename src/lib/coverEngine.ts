@@ -9,7 +9,9 @@ export type CoverLayer = {
   visible: boolean;
 };
 
-export type GraphicLayer = { id: string; name: string; dataUrl: string; x: number; y: number; width: number; visible: boolean };\n\nexport type CoverSettings = {
+export type GraphicLayer = { id: string; name: string; dataUrl: string; x: number; y: number; width: number; visible: boolean };
+
+export type CoverSettings = {
   artist: string;
   title: string;
   genre: string;
@@ -21,7 +23,10 @@ export type GraphicLayer = { id: string; name: string; dataUrl: string; x: numbe
   artistSize: number;
   titleY: number;
   showLabel: boolean;
-  layers?: CoverLayer[];\n  graphics?: GraphicLayer[];\n  glow?: number;\n  particles?: number;
+  layers?: CoverLayer[];
+  graphics?: GraphicLayer[];
+  glow?: number;
+  particles?: number;
 };
 
 const loadImage = (url: string) => new Promise<HTMLImageElement>((resolve, reject) => {
