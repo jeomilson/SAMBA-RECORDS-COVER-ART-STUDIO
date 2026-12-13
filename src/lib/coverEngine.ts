@@ -27,6 +27,10 @@ export type CoverSettings = {
   graphics?: GraphicLayer[];
   glow?: number;
   particles?: number;
+  imageZoom?: number;
+  imageX?: number;
+  imageY?: number;
+  imageMask?: 'full' | 'circle' | 'rounded';
 };
 
 const loadImage = (url: string) => new Promise<HTMLImageElement>((resolve, reject) => {
@@ -59,14 +63,37 @@ export async function renderCover(canvas: HTMLCanvasElement, settings: CoverSett
   if (settings.imageUrl) {
     try {
       const img = await loadImage(settings.imageUrl);
-      const scale = Math.max(size / img.width, size / img.height);
+      const mask = settings.imageMask || 'full';
+      const frameSize = mask === 'full' ? size : size * .76;
+      const scale = Math.max(frameSize / img.width, frameSize / img.height) * (settings.imageZoom || 100) / 100;
       const w = img.width * scale;
       const h = img.height * scale;
+      const overflowX = Math.max(0, w - frameSize);
+      const overflowY = Math.max(0, h - frameSize);
+      const left = (size - frameSize) / 2 - overflowX * ((settings.imageX ?? 50) / 100);
+      const top = (size - frameSize) / 2 - overflowY * ((settings.imageY ?? 50) / 100);
       ctx.save();
+      if (mask === 'circle') {
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, frameSize / 2, 0, Math.PI * 2);
+        ctx.clip();
+      } else if (mask === 'rounded') {
+        const x = (size - frameSize) / 2;
+        const y = x;
+        const radius = frameSize * .09;
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + frameSize, y, x + frameSize, y + frameSize, radius);
+        ctx.arcTo(x + frameSize, y + frameSize, x, y + frameSize, radius);
+        ctx.arcTo(x, y + frameSize, x, y, radius);
+        ctx.arcTo(x, y, x + frameSize, y, radius);
+        ctx.closePath();
+        ctx.clip();
+      }
       ctx.filter = settings.filter === 'noir' ? 'grayscale(1) contrast(1.18)' :
         settings.filter === 'warm' ? 'sepia(.28) saturate(1.25)' :
         settings.filter === 'vibrant' ? 'saturate(1.35) contrast(1.08)' : 'contrast(1.12) saturate(.82)';
-      ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+      ctx.drawImage(img, left, top, w, h);
       ctx.restore();
     } catch {
       // Retain the designed gradient if the reference image cannot be loaded.
