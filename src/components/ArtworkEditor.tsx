@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import { Download, Eye, EyeOff, Layers3, Plus, Redo2, Sparkles, Trash2, Undo2, ImagePlus, Save, FolderOpen } from 'lucide-react';
 import { downloadCanvas, renderCover, type CoverLayer, type CoverSettings, type GraphicLayer } from '../lib/coverEngine';
 import { getAIProviderStatus } from '../services/aiProvider';
+import { removePortraitBackground } from '../services/backgroundRemoval';
 
 type Props = { artist: string; title: string; genre: string; imageUrl?: string | null };
 const initialLayers: CoverLayer[] = [
@@ -25,6 +26,9 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
   const [imageX, setImageX] = useState(50);
   const [imageY, setImageY] = useState(50);
   const [imageMask, setImageMask] = useState<'full'|'circle'|'rounded'>('full');
+  const [processedImageUrl, setProcessedImageUrl] = useState<string | null>(null);
+  const [removingBackground, setRemovingBackground] = useState(false);
+  const activeImageUrl = processedImageUrl || imageUrl;
   const logoInputRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<{id:string; pointerId:number} | null>(null);
   const [selectedId, setSelectedId] = useState('tagline-1');
@@ -69,12 +73,14 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
     setSelectedId(layers.find(layer => layer.id !== selectedId)?.id || '');
   };
 
-  const settings: CoverSettings = { artist, title, genre, imageUrl, filter, brightness, overlay, titleSize, artistSize, titleY, showLabel, layers, graphics, glow, particles, imageZoom, imageX, imageY, imageMask };
+  const settings: CoverSettings = { artist, title, genre, imageUrl: activeImageUrl, filter, brightness, overlay, titleSize, artistSize, titleY, showLabel, layers, graphics, glow, particles, imageZoom, imageX, imageY, imageMask };
+  useEffect(() => { setProcessedImageUrl(null); }, [imageUrl]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     void renderCover(canvas, settings, 900);
-  }, [artist, title, genre, imageUrl, filter, brightness, overlay, titleSize, artistSize, titleY, showLabel, layers, graphics, glow, particles, imageZoom, imageX, imageY, imageMask]);
+  }, [artist, title, genre, activeImageUrl, filter, brightness, overlay, titleSize, artistSize, titleY, showLabel, layers, graphics, glow, particles, imageZoom, imageX, imageY, imageMask]);
 
   const addLogo = (file?: File) => {
     if (!file || !file.type.startsWith('image/')) return;
@@ -141,6 +147,20 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
     if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null;
   };
 
+  const handleRemoveBackground = async () => {
+    if (!activeImageUrl) { setMessage('Importa primeiro uma fotografia do artista.'); return; }
+    setRemovingBackground(true);
+    setMessage('A carregar o modelo de segmentação e a separar o artista. Na primeira utilização pode demorar mais.');
+    try {
+      const cutout = await removePortraitBackground(activeImageUrl);
+      setProcessedImageUrl(cutout);
+      setImageMask('full');
+      setMessage('Fundo removido localmente. A fotografia PNG transparente está pronta para composição.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Não foi possível remover o fundo.');
+    } finally { setRemovingBackground(false); }
+  };
+
   const exportArtwork = async () => {
     setBusy(true);
     setMessage('A preparar ficheiro de alta resolução…');
@@ -158,7 +178,7 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
 
   return <section className="artwork-editor panel">
     <div className="artwork-editor-heading">
-      <div><span className="eyebrow">LOCAL CREATIVE ENGINE · V1.4</span><h3>Editor de capa profissional</h3><p>Cria capas com fotografia ajustável, máscaras, camadas gráficas e efeitos locais.</p></div>
+      <div><span className="eyebrow">LOCAL CREATIVE ENGINE · V1.5</span><h3>Editor de capa profissional</h3><p>Cria capas com fotografia ajustável, máscaras, camadas gráficas e efeitos locais.</p></div>
       <span className="engine-pill"><i/> LOCAL ENGINE ACTIVE</span>
     </div>
     <div className="artwork-editor-grid">
@@ -195,6 +215,10 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
           <label>POSIÇÃO VERTICAL <b>{selectedLayer.y}%</b><input type="range" min="8" max="92" value={selectedLayer.y} onChange={e=>updateSelected({y:Number(e.target.value)})}/></label>
           <button className="delete-layer-btn" onClick={removeLayer}><Trash2 size={14}/> REMOVER CAMADA</button>
         </div> : <p className="empty-layers">Adiciona uma camada de texto para começar a editar.</p>}
+        <div className="control-heading"><Sparkles size={15}/> IA LOCAL · REMOÇÃO DE FUNDO</div>
+        <button className="add-logo-btn" onClick={handleRemoveBackground} disabled={!activeImageUrl || removingBackground}><Sparkles size={15}/> {removingBackground ? 'A SEPARAR O ARTISTA…' : 'REMOVER FUNDO COM IA'}</button>
+        {processedImageUrl && <button className="add-logo-btn" onClick={()=>{setProcessedImageUrl(null);setMessage('Fotografia original restaurada.');}}>RESTAURAR FOTOGRAFIA ORIGINAL</button>}
+        <p className="export-message">Processamento no dispositivo. O modelo inicial é descarregado uma vez e pode exigir ligação à internet.</p>
         <div className="control-heading"><ImagePlus size={15}/> RECORTE E MÁSCARA DA FOTO</div>
         <label>ZOOM DA FOTOGRAFIA <b>{imageZoom}%</b><input type="range" min="100" max="240" step="5" value={imageZoom} onChange={e=>setImageZoom(Number(e.target.value))}/></label>
         <label>ENQUADRAMENTO HORIZONTAL <b>{imageX}%</b><input type="range" min="0" max="100" value={imageX} onChange={e=>setImageX(Number(e.target.value))}/></label>
