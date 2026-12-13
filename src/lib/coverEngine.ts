@@ -1,3 +1,14 @@
+export type CoverLayer = {
+  id: string;
+  text: string;
+  x: number;
+  y: number;
+  size: number;
+  color: string;
+  font: 'serif' | 'sans' | 'mono';
+  visible: boolean;
+};
+
 export type CoverSettings = {
   artist: string;
   title: string;
@@ -10,6 +21,7 @@ export type CoverSettings = {
   artistSize: number;
   titleY: number;
   showLabel: boolean;
+  layers?: CoverLayer[];
 };
 
 const loadImage = (url: string) => new Promise<HTMLImageElement>((resolve, reject) => {
@@ -52,7 +64,7 @@ export async function renderCover(canvas: HTMLCanvasElement, settings: CoverSett
       ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
       ctx.restore();
     } catch {
-      // Keep the designed gradient background if the reference image cannot be loaded.
+      // Retain the designed gradient if the reference image cannot be loaded.
     }
   }
 
@@ -90,7 +102,7 @@ export async function renderCover(canvas: HTMLCanvasElement, settings: CoverSett
 
   ctx.fillStyle = '#fffaf0';
   ctx.font = '700 ' + Math.round(size * settings.titleSize / 100) + 'px Georgia, serif';
-  const words = (settings.title || 'NOVO LANÇAMENTO').toUpperCase().split(/\s+/);
+  const words = (settings.title || 'NOVO LANÇAMENTO').toUpperCase().split(/\\s+/);
   const maxWidth = size - pad * 2;
   const lines: string[] = [];
   let line = '';
@@ -106,10 +118,22 @@ export async function renderCover(canvas: HTMLCanvasElement, settings: CoverSett
   const lineHeight = size * settings.titleSize / 100 * 1.05;
   lines.slice(0, 3).forEach((text, i) => ctx.fillText(text, pad, titleY + i * lineHeight));
 
+  for (const layer of settings.layers || []) {
+    if (!layer.visible || !layer.text.trim()) continue;
+    ctx.save();
+    ctx.fillStyle = layer.color;
+    ctx.textAlign = 'center';
+    const family = layer.font === 'serif' ? 'Georgia, serif' : layer.font === 'mono' ? 'monospace' : 'Arial, sans-serif';
+    ctx.font = '700 ' + Math.round(size * layer.size / 100) + 'px ' + family;
+    ctx.shadowColor = 'rgba(0,0,0,.45)';
+    ctx.shadowBlur = size * .008;
+    ctx.fillText(layer.text.slice(0, 48), size * layer.x / 100, size * layer.y / 100, size * .84);
+    ctx.restore();
+  }
+
   if (settings.showLabel) {
     ctx.fillStyle = '#e2c58b';
     ctx.font = '500 ' + Math.round(size * .018) + 'px Arial, sans-serif';
-    ctx.letterSpacing = Math.max(1, size * .004) + 'px';
     ctx.fillText(settings.genre.toUpperCase() + '  /  SAMBA RECORDS', pad, size - pad);
     ctx.textAlign = 'right';
     ctx.fillText('SR — ORIGINAL RELEASE', size - pad, size - pad);
