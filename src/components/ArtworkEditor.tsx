@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, Eye, EyeOff, Layers3, Plus, Redo2, Sparkles, Trash2, Undo2 } from 'lucide-react';
-import { downloadCanvas, renderCover, type CoverLayer, type CoverSettings } from '../lib/coverEngine';
+import { Download, Eye, EyeOff, Layers3, Plus, Redo2, Sparkles, Trash2, Undo2, ImagePlus, Save, FolderOpen } from 'lucide-react';
+import { downloadCanvas, renderCover, type CoverLayer, type CoverSettings, type GraphicLayer } from '../lib/coverEngine';
 import { getAIProviderStatus } from '../services/aiProvider';
 
 type Props = { artist: string; title: string; genre: string; imageUrl?: string | null };
@@ -17,7 +17,7 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
   const [artistSize, setArtistSize] = useState(2.4);
   const [titleY, setTitleY] = useState(.84);
   const [showLabel, setShowLabel] = useState(true);
-  const [layers, setLayers] = useState<CoverLayer[]>(initialLayers);
+  const [layers, setLayers] = useState<CoverLayer[]>(initialLayers);\n  const [graphics, setGraphics] = useState<GraphicLayer[]>([]);\n  const [glow, setGlow] = useState(0.25);\n  const [particles, setParticles] = useState(24);\n  const logoInputRef = useRef<HTMLInputElement>(null);\n  const dragRef = useRef<{id:string; pointerId:number} | null>(null);
   const [selectedId, setSelectedId] = useState('tagline-1');
   const [history, setHistory] = useState<CoverLayer[][]>([initialLayers]);
   const [historyIndex, setHistoryIndex] = useState(0);
@@ -60,12 +60,73 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
     setSelectedId(layers.find(layer => layer.id !== selectedId)?.id || '');
   };
 
-  const settings: CoverSettings = { artist, title, genre, imageUrl, filter, brightness, overlay, titleSize, artistSize, titleY, showLabel, layers };
+  const settings: CoverSettings = { artist, title, genre, imageUrl, filter, brightness, overlay, titleSize, artistSize, titleY, showLabel, layers, graphics, glow, particles };
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     void renderCover(canvas, settings, 900);
-  }, [artist, title, genre, imageUrl, filter, brightness, overlay, titleSize, artistSize, titleY, showLabel, layers]);
+  }, [artist, title, genre, imageUrl, filter, brightness, overlay, titleSize, artistSize, titleY, showLabel, layers, graphics, glow, particles]);
+
+  const addLogo = (file?: File) => {
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') return;
+      setGraphics(current => [...current, { id: 'logo-' + Date.now(), name: file.name, dataUrl: reader.result as string, x: 50, y: 50, width: 24, visible: true }]);
+      setMessage('Logótipo adicionado. Arrasta-o na pré-visualização para posicionar.');
+    };
+    reader.readAsDataURL(file);
+  };
+  const saveProject = () => {
+    try {
+      localStorage.setItem('samba-cover-project-v1', JSON.stringify({ artist, title, genre, filter, brightness, overlay, titleSize, artistSize, titleY, showLabel, layers, graphics, glow, particles }));
+      setMessage('Projecto guardado neste dispositivo.');
+    } catch {
+      setMessage('Não foi possível guardar. A imagem pode ser demasiado grande; tenta um logótipo menor.');
+    }
+  };
+  const loadProject = () => {
+    try {
+      const raw = localStorage.getItem('samba-cover-project-v1');
+      if (!raw) { setMessage('Ainda não existe projecto guardado neste dispositivo.'); return; }
+      const p = JSON.parse(raw);
+      if (Array.isArray(p.layers)) setLayers(p.layers);
+      if (Array.isArray(p.graphics)) setGraphics(p.graphics);
+      if (p.filter) setFilter(p.filter);
+      if (typeof p.brightness === 'number') setBrightness(p.brightness);
+      if (typeof p.overlay === 'number') setOverlay(p.overlay);
+      if (typeof p.glow === 'number') setGlow(p.glow);
+      if (typeof p.particles === 'number') setParticles(p.particles);
+      if (typeof p.titleSize === 'number') setTitleSize(p.titleSize);
+      if (typeof p.artistSize === 'number') setArtistSize(p.artistSize);
+      if (typeof p.titleY === 'number') setTitleY(p.titleY);
+      if (typeof p.showLabel === 'boolean') setShowLabel(p.showLabel);
+      setMessage('Projecto carregado. Artista, título e género continuam editáveis no briefing principal.');
+    } catch { setMessage('O projecto guardado não pôde ser lido.'); }
+  };
+  const handleCanvasPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width) * 100;
+    const y = ((event.clientY - rect.top) / rect.height) * 100;
+    const hit = [...layers].reverse().find(layer => layer.visible && Math.abs(layer.x - x) < 18 && Math.abs(layer.y - y) < 8);
+    if (hit) { setSelectedId(hit.id); dragRef.current = { id: hit.id, pointerId: event.pointerId }; canvas.setPointerCapture(event.pointerId); }
+    const graphic = [...graphics].reverse().find(item => item.visible && Math.abs(item.x - x) < item.width / 2 + 5 && Math.abs(item.y - y) < item.width / 2 + 5);
+    if (graphic) { dragRef.current = { id: graphic.id, pointerId: event.pointerId }; canvas.setPointerCapture(event.pointerId); }
+  };
+  const handleCanvasPointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!dragRef.current || dragRef.current.pointerId !== event.pointerId) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = Math.max(2, Math.min(98, ((event.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(2, Math.min(98, ((event.clientY - rect.top) / rect.height) * 100));
+    const id = dragRef.current.id;
+    if (id.startsWith('logo-')) setGraphics(items => items.map(item => item.id === id ? { ...item, x, y } : item));
+    else setLayers(items => items.map(item => item.id === id ? { ...item, x, y } : item));
+  };
+  const handleCanvasPointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null;
+  };
 
   const exportArtwork = async () => {
     setBusy(true);
@@ -88,9 +149,17 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
       <span className="engine-pill"><i/> LOCAL ENGINE ACTIVE</span>
     </div>
     <div className="artwork-editor-grid">
-      <div className="artwork-stage"><canvas ref={canvasRef} aria-label="Pré-visualização da capa musical"/></div>
+      <div className="artwork-stage"><canvas ref={canvasRef} onPointerDown={handleCanvasPointerDown} onPointerMove={handleCanvasPointerMove} onPointerUp={handleCanvasPointerUp} onPointerCancel={handleCanvasPointerUp} aria-label="Pré-visualização da capa musical" style={{touchAction:"none",cursor:"grab"}}/></div>
       <div className="artwork-controls">
         <div className="control-heading"><Layers3 size={15}/> CAMADAS E COMPOSIÇÃO</div>
+        <div className="layer-toolbar">
+          <button onClick={saveProject}><Save size={14}/> GUARDAR</button>
+          <button onClick={loadProject}><FolderOpen size={14}/> ABRIR</button>
+        </div>
+        <div className="control-heading"><ImagePlus size={15}/> LOGÓTIPOS E ELEMENTOS</div>
+        <input ref={logoInputRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={e=>addLogo(e.target.files?.[0])}/>
+        <button className="add-logo-btn" onClick={()=>logoInputRef.current?.click()}><ImagePlus size={15}/> IMPORTAR LOGÓTIPO PNG / JPG</button>
+        {graphics.map(item=><div className="graphic-row" key={item.id}><button onClick={()=>setGraphics(all=>all.map(g=>g.id===item.id?{...g,visible:!g.visible}:g))}>{item.visible?<Eye size={13}/>:<EyeOff size={13}/>} {item.name}</button><button onClick={()=>setGraphics(all=>all.filter(g=>g.id!==item.id))}><Trash2 size={13}/></button><label>LARGURA {Math.round(item.width)}%<input type="range" min="5" max="70" value={item.width} onChange={e=>setGraphics(all=>all.map(g=>g.id===item.id?{...g,width:Number(e.target.value)}:g))}/></label></div>)}
         <div className="layer-toolbar">
           <button onClick={addLayer}><Plus size={14}/> ADICIONAR TEXTO</button>
           <button onClick={undo} disabled={historyIndex===0} aria-label="Desfazer"><Undo2 size={15}/></button>
@@ -113,6 +182,9 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
           <label>POSIÇÃO VERTICAL <b>{selectedLayer.y}%</b><input type="range" min="8" max="92" value={selectedLayer.y} onChange={e=>updateSelected({y:Number(e.target.value)})}/></label>
           <button className="delete-layer-btn" onClick={removeLayer}><Trash2 size={14}/> REMOVER CAMADA</button>
         </div> : <p className="empty-layers">Adiciona uma camada de texto para começar a editar.</p>}
+        <div className="control-heading"><Sparkles size={15}/> EFEITOS CINEMATOGRÁFICOS</div>
+        <label>HALO DE LUZ <b>{Math.round(glow*100)}%</b><input type="range" min="0" max="1" step=".05" value={glow} onChange={e=>setGlow(Number(e.target.value))}/></label>
+        <label>PARTÍCULAS / POEIRA <b>{particles}</b><input type="range" min="0" max="120" step="4" value={particles} onChange={e=>setParticles(Number(e.target.value))}/></label>
         <div className="control-heading"><Sparkles size={15}/> COLOR GRADING</div>
         <div className="filter-options">{(['cinematic','noir','warm','vibrant'] as const).map(item=><button key={item} className={filter===item?'filter-active':''} onClick={()=>setFilter(item)}>{item==='noir'?'Noir':item==='warm'?'Warm':item==='vibrant'?'Vibrant':'Cinematic'}</button>)}</div>
         <label>BRILHO <b>{brightness}%</b><input type="range" min="50" max="150" value={brightness} onChange={e=>setBrightness(Number(e.target.value))}/></label>
