@@ -43,3 +43,13 @@
 .layer-list{display:grid;gap:5px;max-height:150px;overflow:auto}.layer-item{display:flex;align-items:center;gap:5px;border:1px solid #302e28;background:#0c0c0b;padding:4px}.layer-item.layer-selected{border-color:#9a7c49;background:#201b12}.layer-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;background:none;border:0;padding:6px;color:#d7d1c4;font-size:10px}.layer-visibility{display:grid;place-items:center;background:none;border:0;color:#c5ae7d;padding:6px}
 .layer-properties{display:grid;gap:13px;border-top:1px solid var(--line);padding-top:14px}.layer-properties label{display:block;font-size:8px}.layer-properties label>b{float:right;color:#d8c79f;font:9px 'DM Mono',monospace}.layer-properties input:not([type=range]):not([type=color]),.layer-properties select{margin-top:7px}.layer-properties input[type=color]{display:block;width:100%;height:36px;padding:3px;margin-top:7px;background:#0b0b0a;border:1px solid #34322d}.layer-properties input[type=range]{display:block;margin-top:9px;padding:0;height:18px;accent-color:#c6a66d}.layer-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .delete-layer-btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px;background:#211211;border:1px solid #58302b;color:#d99b91;font:8px 'DM Mono',monospace}.empty-layers{font-size:10px;color:#817d72;border:1px dashed #39352d;padding:12px;margin:0}
+
+
+/* Logo assets, draggable canvas and local project workflow */
+.add-logo-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px;background:#171510;border:1px solid #6a5837;color:var(--gold);font:8px 'DM Mono',monospace}
+.graphic-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid #302e28;background:#0c0c0b;padding:9px}
+.graphic-row>button{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;color:#cfc7b6;text-align:left;font-size:9px}
+.graphic-row>button:last-of-type{color:#d99b91;padding:5px}
+.graphic-row label{grid-column:1/-1;font-size:8px}
+.graphic-row label input{display:block;margin-top:6px;padding:0;accent-color:#c6a66d}
+.artwork-stage canvas{touch-action:none;user-select:none}
