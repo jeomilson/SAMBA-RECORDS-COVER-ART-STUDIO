@@ -11,7 +11,12 @@ Estúdio digital de direcção artística e criação de capas para singles, EPs
 - Pré-visualização da arte com Canvas.
 - Camadas de texto independentes com posição, tamanho, cor e família tipográfica.
 - Controlos de visibilidade, remoção e selecção de camadas.
-- Histórico de desfazer/refazer para alterações nas camadas de texto.\n- Importação de logótipos e imagens PNG/JPG/WebP como elementos independentes.\n- Posicionamento por arrasto no próprio canvas para texto e logótipos.\n- Ajuste de tamanho, visibilidade e remoção dos logótipos.\n- Efeitos locais de halo de luz e partículas/poeira.\n- Guardar e reabrir o projecto no armazenamento local do mesmo navegador/dispositivo.
+- Histórico de desfazer/refazer para alterações nas camadas de texto.
+- Importação de logótipos e imagens PNG/JPG/WebP como elementos independentes.
+- Posicionamento por arrasto no próprio canvas para texto e logótipos.
+- Ajuste de tamanho, visibilidade e remoção dos logótipos.
+- Efeitos locais de halo de luz e partículas/poeira.
+- Guardar e reabrir o projecto no armazenamento local do mesmo navegador/dispositivo.
 - Color grading local: Cinematic, Noir, Warm e Vibrant.
 - Ajustes de brilho, sombra, tamanho e posição do título.
 - Assinatura SAMBA RECORDS opcional.
