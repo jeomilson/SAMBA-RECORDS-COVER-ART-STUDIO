@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { Download, Eye, EyeOff, Layers3, Plus, Redo2, Sparkles, Trash2, Undo2, ImagePlus, Save, FolderOpen } from 'lucide-react';
 import { downloadCanvas, renderCover, type CoverLayer, type CoverSettings, type GraphicLayer } from '../lib/coverEngine';
 import { getAIProviderStatus } from '../services/aiProvider';
@@ -104,7 +104,7 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
       setMessage('Projecto carregado. Artista, título e género continuam editáveis no briefing principal.');
     } catch { setMessage('O projecto guardado não pôde ser lido.'); }
   };
-  const handleCanvasPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
+  const handleCanvasPointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
