@@ -17,7 +17,12 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
   const [artistSize, setArtistSize] = useState(2.4);
   const [titleY, setTitleY] = useState(.84);
   const [showLabel, setShowLabel] = useState(true);
-  const [layers, setLayers] = useState<CoverLayer[]>(initialLayers);\n  const [graphics, setGraphics] = useState<GraphicLayer[]>([]);\n  const [glow, setGlow] = useState(0.25);\n  const [particles, setParticles] = useState(24);\n  const logoInputRef = useRef<HTMLInputElement>(null);\n  const dragRef = useRef<{id:string; pointerId:number} | null>(null);
+  const [layers, setLayers] = useState<CoverLayer[]>(initialLayers);
+  const [graphics, setGraphics] = useState<GraphicLayer[]>([]);
+  const [glow, setGlow] = useState(0.25);
+  const [particles, setParticles] = useState(24);\n  const [imageZoom, setImageZoom] = useState(100);\n  const [imageX, setImageX] = useState(50);\n  const [imageY, setImageY] = useState(50);\n  const [imageMask, setImageMask] = useState<'full'|'circle'|'rounded'>('full');
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const dragRef = useRef<{id:string; pointerId:number} | null>(null);
   const [selectedId, setSelectedId] = useState('tagline-1');
   const [history, setHistory] = useState<CoverLayer[][]>([initialLayers]);
   const [historyIndex, setHistoryIndex] = useState(0);
@@ -60,12 +65,12 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
     setSelectedId(layers.find(layer => layer.id !== selectedId)?.id || '');
   };
 
-  const settings: CoverSettings = { artist, title, genre, imageUrl, filter, brightness, overlay, titleSize, artistSize, titleY, showLabel, layers, graphics, glow, particles };
+  const settings: CoverSettings = { artist, title, genre, imageUrl, filter, brightness, overlay, titleSize, artistSize, titleY, showLabel, layers, graphics, glow, particles, imageZoom, imageX, imageY, imageMask };
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     void renderCover(canvas, settings, 900);
-  }, [artist, title, genre, imageUrl, filter, brightness, overlay, titleSize, artistSize, titleY, showLabel, layers, graphics, glow, particles]);
+  }, [artist, title, genre, imageUrl, filter, brightness, overlay, titleSize, artistSize, titleY, showLabel, layers, graphics, glow, particles, imageZoom, imageX, imageY, imageMask]);
 
   const addLogo = (file?: File) => {
     if (!file || !file.type.startsWith('image/')) return;
@@ -79,7 +84,7 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
   };
   const saveProject = () => {
     try {
-      localStorage.setItem('samba-cover-project-v1', JSON.stringify({ artist, title, genre, filter, brightness, overlay, titleSize, artistSize, titleY, showLabel, layers, graphics, glow, particles }));
+      localStorage.setItem('samba-cover-project-v1', JSON.stringify({ artist, title, genre, filter, brightness, overlay, titleSize, artistSize, titleY, showLabel, layers, graphics, glow, particles, imageZoom, imageX, imageY, imageMask }));
       setMessage('Projecto guardado neste dispositivo.');
     } catch {
       setMessage('Não foi possível guardar. A imagem pode ser demasiado grande; tenta um logótipo menor.');
@@ -96,7 +101,7 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
       if (typeof p.brightness === 'number') setBrightness(p.brightness);
       if (typeof p.overlay === 'number') setOverlay(p.overlay);
       if (typeof p.glow === 'number') setGlow(p.glow);
-      if (typeof p.particles === 'number') setParticles(p.particles);
+      if (typeof p.particles === 'number') setParticles(p.particles);\n      if (typeof p.imageZoom === 'number') setImageZoom(p.imageZoom);\n      if (typeof p.imageX === 'number') setImageX(p.imageX);\n      if (typeof p.imageY === 'number') setImageY(p.imageY);\n      if (p.imageMask) setImageMask(p.imageMask);
       if (typeof p.titleSize === 'number') setTitleSize(p.titleSize);
       if (typeof p.artistSize === 'number') setArtistSize(p.artistSize);
       if (typeof p.titleY === 'number') setTitleY(p.titleY);
@@ -115,7 +120,7 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
     const graphic = [...graphics].reverse().find(item => item.visible && Math.abs(item.x - x) < item.width / 2 + 5 && Math.abs(item.y - y) < item.width / 2 + 5);
     if (graphic) { dragRef.current = { id: graphic.id, pointerId: event.pointerId }; canvas.setPointerCapture(event.pointerId); }
   };
-  const handleCanvasPointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
+  const handleCanvasPointerMove = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     if (!dragRef.current || dragRef.current.pointerId !== event.pointerId) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const x = Math.max(2, Math.min(98, ((event.clientX - rect.left) / rect.width) * 100));
@@ -124,7 +129,7 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
     if (id.startsWith('logo-')) setGraphics(items => items.map(item => item.id === id ? { ...item, x, y } : item));
     else setLayers(items => items.map(item => item.id === id ? { ...item, x, y } : item));
   };
-  const handleCanvasPointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
+  const handleCanvasPointerUp = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null;
   };
 
@@ -145,7 +150,7 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
 
   return <section className="artwork-editor panel">
     <div className="artwork-editor-heading">
-      <div><span className="eyebrow">LOCAL CREATIVE ENGINE · V1.2</span><h3>Editor de capa profissional</h3><p>Cria composições com camadas de texto, cor e exportação de alta resolução.</p></div>
+      <div><span className="eyebrow">LOCAL CREATIVE ENGINE · V1.4</span><h3>Editor de capa profissional</h3><p>Cria capas com fotografia ajustável, máscaras, camadas gráficas e efeitos locais.</p></div>
       <span className="engine-pill"><i/> LOCAL ENGINE ACTIVE</span>
     </div>
     <div className="artwork-editor-grid">
@@ -182,6 +187,11 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
           <label>POSIÇÃO VERTICAL <b>{selectedLayer.y}%</b><input type="range" min="8" max="92" value={selectedLayer.y} onChange={e=>updateSelected({y:Number(e.target.value)})}/></label>
           <button className="delete-layer-btn" onClick={removeLayer}><Trash2 size={14}/> REMOVER CAMADA</button>
         </div> : <p className="empty-layers">Adiciona uma camada de texto para começar a editar.</p>}
+        <div className="control-heading"><ImagePlus size={15}/> RECORTE E MÁSCARA DA FOTO</div>
+        <label>ZOOM DA FOTOGRAFIA <b>{imageZoom}%</b><input type="range" min="100" max="240" step="5" value={imageZoom} onChange={e=>setImageZoom(Number(e.target.value))}/></label>
+        <label>ENQUADRAMENTO HORIZONTAL <b>{imageX}%</b><input type="range" min="0" max="100" value={imageX} onChange={e=>setImageX(Number(e.target.value))}/></label>
+        <label>ENQUADRAMENTO VERTICAL <b>{imageY}%</b><input type="range" min="0" max="100" value={imageY} onChange={e=>setImageY(Number(e.target.value))}/></label>
+        <label>FORMA DA FOTOGRAFIA<select value={imageMask} onChange={e=>setImageMask(e.target.value as typeof imageMask)}><option value="full">Imagem integral</option><option value="circle">Máscara circular</option><option value="rounded">Máscara arredondada</option></select></label>
         <div className="control-heading"><Sparkles size={15}/> EFEITOS CINEMATOGRÁFICOS</div>
         <label>HALO DE LUZ <b>{Math.round(glow*100)}%</b><input type="range" min="0" max="1" step=".05" value={glow} onChange={e=>setGlow(Number(e.target.value))}/></label>
         <label>PARTÍCULAS / POEIRA <b>{particles}</b><input type="range" min="0" max="120" step="4" value={particles} onChange={e=>setParticles(Number(e.target.value))}/></label>
