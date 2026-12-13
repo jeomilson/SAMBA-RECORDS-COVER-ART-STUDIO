@@ -2,13 +2,16 @@
 
 Estúdio digital de direcção artística e criação de capas para singles, EPs e álbuns.
 
-## Versão 1.1 — Arquitectura híbrida inicial
+## Versão 1.2 — Editor de camadas
 
 ### Funcionalidades implementadas
 - Interface responsiva para Android e desktop.
 - Briefing de artista, título, formato, género e conceito visual.
 - Upload de fotografia de referência.
 - Pré-visualização da arte com Canvas.
+- Camadas de texto independentes com posição, tamanho, cor e família tipográfica.
+- Controlos de visibilidade, remoção e selecção de camadas.
+- Histórico de desfazer/refazer para alterações nas camadas de texto.
 - Color grading local: Cinematic, Noir, Warm e Vibrant.
 - Ajustes de brilho, sombra, tamanho e posição do título.
 - Assinatura SAMBA RECORDS opcional.
