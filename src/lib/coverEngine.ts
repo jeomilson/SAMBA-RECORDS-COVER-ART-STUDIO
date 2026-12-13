@@ -1,0 +1,126 @@
+export type CoverSettings = {
+  artist: string;
+  title: string;
+  genre: string;
+  imageUrl?: string | null;
+  filter: 'cinematic' | 'noir' | 'warm' | 'vibrant';
+  brightness: number;
+  overlay: number;
+  titleSize: number;
+  artistSize: number;
+  titleY: number;
+  showLabel: boolean;
+};
+
+const loadImage = (url: string) => new Promise<HTMLImageElement>((resolve, reject) => {
+  const img = new Image();
+  img.onload = () => resolve(img);
+  img.onerror = reject;
+  img.src = url;
+});
+
+export async function renderCover(canvas: HTMLCanvasElement, settings: CoverSettings, size = 900) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas não suportado neste navegador.');
+  canvas.width = size;
+  canvas.height = size;
+
+  const palettes = {
+    cinematic: ['#111827', '#b8894b', '#08090c'],
+    noir: ['#050505', '#343434', '#000000'],
+    warm: ['#4a2117', '#d28a42', '#170e0b'],
+    vibrant: ['#25103e', '#a63d78', '#111326']
+  };
+  const colors = palettes[settings.filter];
+  const gradient = ctx.createLinearGradient(0, 0, size, size);
+  gradient.addColorStop(0, colors[0]);
+  gradient.addColorStop(.52, colors[1]);
+  gradient.addColorStop(1, colors[2]);
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, size, size);
+
+  if (settings.imageUrl) {
+    try {
+      const img = await loadImage(settings.imageUrl);
+      const scale = Math.max(size / img.width, size / img.height);
+      const w = img.width * scale;
+      const h = img.height * scale;
+      ctx.save();
+      ctx.filter = settings.filter === 'noir' ? 'grayscale(1) contrast(1.18)' :
+        settings.filter === 'warm' ? 'sepia(.28) saturate(1.25)' :
+        settings.filter === 'vibrant' ? 'saturate(1.35) contrast(1.08)' : 'contrast(1.12) saturate(.82)';
+      ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+      ctx.restore();
+    } catch {
+      // Keep the designed gradient background if the reference image cannot be loaded.
+    }
+  }
+
+  const shade = ctx.createLinearGradient(0, 0, 0, size);
+  shade.addColorStop(0, 'rgba(0,0,0,.12)');
+  shade.addColorStop(.48, 'rgba(0,0,0,.08)');
+  shade.addColorStop(1, 'rgba(0,0,0,.82)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, size, size);
+
+  const glow = ctx.createRadialGradient(size * .72, size * .25, 5, size * .72, size * .25, size * .65);
+  glow.addColorStop(0, colors[1] + '66');
+  glow.addColorStop(1, 'transparent');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, size, size);
+
+  ctx.fillStyle = 'rgba(0,0,0,' + settings.overlay + ')';
+  ctx.fillRect(0, 0, size, size);
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, settings.brightness / 200));
+  ctx.fillStyle = '#ffffff';
+  ctx.globalCompositeOperation = 'soft-light';
+  ctx.fillRect(0, 0, size, size);
+  ctx.restore();
+
+  const pad = size * .085;
+  ctx.strokeStyle = 'rgba(230,203,151,.65)';
+  ctx.lineWidth = Math.max(1, size / 900);
+  ctx.strokeRect(pad * .55, pad * .55, size - pad * 1.1, size - pad * 1.1);
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#e8d5ad';
+  ctx.font = '500 ' + Math.round(size * settings.artistSize / 100) + 'px Arial, sans-serif';
+  ctx.letterSpacing = Math.max(1, size * .004) + 'px';
+  ctx.fillText((settings.artist || 'ARTISTA').toUpperCase().slice(0, 36), pad, size * .76);
+
+  ctx.fillStyle = '#fffaf0';
+  ctx.font = '700 ' + Math.round(size * settings.titleSize / 100) + 'px Georgia, serif';
+  ctx.letterSpacing = '-' + Math.round(size * .001) + 'px';
+  const words = (settings.title || 'NOVO LANÇAMENTO').toUpperCase().split(/\s+/);
+  const maxWidth = size - pad * 2;
+  const lines: string[] = [];
+  let line = '';
+  for (const word of words) {
+    const test = line ? line + ' ' + word : word;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else line = test;
+  }
+  if (line) lines.push(line);
+  const titleY = size * settings.titleY;
+  const lineHeight = size * settings.titleSize / 100 * 1.05;
+  lines.slice(0, 3).forEach((text, i) => ctx.fillText(text, pad, titleY + i * lineHeight));
+
+  if (settings.showLabel) {
+    ctx.fillStyle = '#e2c58b';
+    ctx.font = '500 ' + Math.round(size * .018) + 'px Arial, sans-serif';
+    ctx.letterSpacing = Math.max(1, size * .004) + 'px';
+    ctx.fillText(settings.genre.toUpperCase() + '  /  SAMBA RECORDS', pad, size - pad);
+    ctx.textAlign = 'right';
+    ctx.fillText('SR — ORIGINAL RELEASE', size - pad, size - pad);
+  }
+}
+
+export function downloadCanvas(canvas: HTMLCanvasElement, filename: string) {
+  const link = document.createElement('a');
+  link.download = filename.replace(/[^a-z0-9-_]/gi, '-').toLowerCase() + '-3000x3000.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
