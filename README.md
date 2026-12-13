@@ -2,7 +2,7 @@
 
 Estúdio digital de direcção artística e criação de capas para singles, EPs e álbuns.
 
-## Versão 1.3 — Composição gráfica e projectos locais
+## Versão 1.4 — Recorte fotográfico e máscaras
 
 ### Funcionalidades implementadas
 - Interface responsiva para Android e desktop.
@@ -16,6 +16,8 @@ Estúdio digital de direcção artística e criação de capas para singles, EPs
 - Posicionamento por arrasto no próprio canvas para texto e logótipos.
 - Ajuste de tamanho, visibilidade e remoção dos logótipos.
 - Efeitos locais de halo de luz e partículas/poeira.
+- Recorte fotográfico com zoom e controlo de enquadramento horizontal/vertical.
+- Máscaras de fotografia integral, circular e arredondada.
 - Guardar e reabrir o projecto no armazenamento local do mesmo navegador/dispositivo.
 - Color grading local: Cinematic, Noir, Warm e Vibrant.
 - Ajustes de brilho, sombra, tamanho e posição do título.
@@ -60,8 +62,8 @@ npm run preview
 
 ## Próximas etapas
 - Integrar um endpoint backend seguro para geração e edição de imagem.
-- Adicionar camadas independentes de texto, logótipos e elementos gráficos.
-- Implementar biblioteca de projectos e autosave.
+- Remoção de fundo real com modelo de segmentação ou serviço backend.
+- Histórico completo de edição para todas as propriedades e biblioteca de múltiplos projectos.
 - Adicionar exportação JPG e presets por plataforma.
 
 © SAMBA RECORDS — Creative Division.
