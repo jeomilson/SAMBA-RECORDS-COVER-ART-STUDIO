@@ -20,7 +20,11 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
   const [layers, setLayers] = useState<CoverLayer[]>(initialLayers);
   const [graphics, setGraphics] = useState<GraphicLayer[]>([]);
   const [glow, setGlow] = useState(0.25);
-  const [particles, setParticles] = useState(24);\n  const [imageZoom, setImageZoom] = useState(100);\n  const [imageX, setImageX] = useState(50);\n  const [imageY, setImageY] = useState(50);\n  const [imageMask, setImageMask] = useState<'full'|'circle'|'rounded'>('full');
+  const [particles, setParticles] = useState(24);
+  const [imageZoom, setImageZoom] = useState(100);
+  const [imageX, setImageX] = useState(50);
+  const [imageY, setImageY] = useState(50);
+  const [imageMask, setImageMask] = useState<'full'|'circle'|'rounded'>('full');
   const logoInputRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<{id:string; pointerId:number} | null>(null);
   const [selectedId, setSelectedId] = useState('tagline-1');
@@ -101,7 +105,11 @@ export default function ArtworkEditor({ artist, title, genre, imageUrl }: Props)
       if (typeof p.brightness === 'number') setBrightness(p.brightness);
       if (typeof p.overlay === 'number') setOverlay(p.overlay);
       if (typeof p.glow === 'number') setGlow(p.glow);
-      if (typeof p.particles === 'number') setParticles(p.particles);\n      if (typeof p.imageZoom === 'number') setImageZoom(p.imageZoom);\n      if (typeof p.imageX === 'number') setImageX(p.imageX);\n      if (typeof p.imageY === 'number') setImageY(p.imageY);\n      if (p.imageMask) setImageMask(p.imageMask);
+      if (typeof p.particles === 'number') setParticles(p.particles);
+      if (typeof p.imageZoom === 'number') setImageZoom(p.imageZoom);
+      if (typeof p.imageX === 'number') setImageX(p.imageX);
+      if (typeof p.imageY === 'number') setImageY(p.imageY);
+      if (p.imageMask) setImageMask(p.imageMask);
       if (typeof p.titleSize === 'number') setTitleSize(p.titleSize);
       if (typeof p.artistSize === 'number') setArtistSize(p.artistSize);
       if (typeof p.titleY === 'number') setTitleY(p.titleY);
