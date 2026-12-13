@@ -2,26 +2,32 @@
 
 Estúdio digital de direcção artística e criação de capas para singles, EPs e álbuns.
 
-## Estado actual
+## Versão 1.1 — Arquitectura híbrida inicial
 
-**Versão 1.0 — Interface inicial (Preview)**
-
+### Funcionalidades implementadas
 - Interface responsiva para Android e desktop.
-- Formulário de briefing para artista, título, formato e género musical.
-- Selecção de direcção artística.
-- Upload local de imagem de referência.
-- Pré-visualização quadrada da capa.
-- Preparação de prompt criativo para ferramentas de geração de imagem.
+- Briefing de artista, título, formato, género e conceito visual.
+- Upload de fotografia de referência.
+- Pré-visualização da arte com Canvas.
+- Color grading local: Cinematic, Noir, Warm e Vibrant.
+- Ajustes de brilho, sombra, tamanho e posição do título.
+- Assinatura SAMBA RECORDS opcional.
+- Exportação PNG em 3000 × 3000 px.
+- Adaptador de fornecedor de IA separado da interface.
+- Estado transparente da disponibilidade do motor online.
 
-> A geração de imagens por IA ainda não está ligada. Esta primeira versão prepara a experiência e o briefing; a ligação a um serviço de IA será implementada numa fase seguinte.
+### Como funciona a arquitectura híbrida
+1. **Motor local:** composição, filtros, tipografia e exportação correm no navegador do dispositivo, sem chave API.
+2. **Camada de IA online:** `src/services/aiProvider.ts` define a fronteira para ligar um fornecedor remoto através de um endpoint de servidor.
+3. **Segurança:** não colocar chaves privadas em variáveis `VITE_*` nem no código do navegador. As credenciais devem ficar no servidor.
+4. **Sem falsas promessas:** a geração de imagens por IA não está activa enquanto não existir um endpoint de servidor ligado a um fornecedor.
 
 ## Tecnologias
-
-- React
-- TypeScript
+- React + TypeScript
 - Vite
-- CSS
+- Canvas 2D
 - Lucide React
+- CSS responsivo
 
 ## Executar localmente
 
@@ -30,15 +36,24 @@ npm install
 npm run dev
 ```
 
-Para gerar a versão de produção:
+Criar build de produção:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-## Direcção criativa
+## Estrutura principal
 
-Identidade visual premium, contemporânea e cinematográfica, com foco na música e cultura africana.
+- `src/components/ArtworkEditor.tsx` — interface do editor e exportação.
+- `src/lib/coverEngine.ts` — motor local de composição Canvas.
+- `src/services/aiProvider.ts` — adaptador para integração futura com IA.
+- `src/App.tsx` — aplicação principal.
+
+## Próximas etapas
+- Integrar um endpoint backend seguro para geração e edição de imagem.
+- Adicionar camadas independentes de texto, logótipos e elementos gráficos.
+- Implementar biblioteca de projectos e autosave.
+- Adicionar exportação JPG e presets por plataforma.
 
 © SAMBA RECORDS — Creative Division.
